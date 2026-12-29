@@ -1,513 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Practicum/Internship Survey Timeline Calculator</title>
-
-  <style>
-    :root {
-      --navy: #17324d;
-      --blue: #245b80;
-      --blue-light: #eaf4f8;
-      --green: #176b52;
-      --green-light: #eaf7f1;
-      --red: #a12a2a;
-      --red-light: #fff1f1;
-      --gold-light: #fff8e6;
-      --border: #cbd7df;
-      --text: #1f2933;
-      --muted: #536575;
-      --background: #f5f8fa;
-      --white: #ffffff;
-      --focus: #8cc9e8;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--background);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-        sans-serif;
-      line-height: 1.5;
-    }
-
-    .container {
-      width: min(100% - 2rem, 760px);
-      margin: 0 auto;
-      padding: 2rem 0;
-    }
-
-    header {
-      margin-bottom: 1.5rem;
-    }
-
-    h1 {
-      margin: 0 0 0.75rem;
-      color: var(--navy);
-      font-size: clamp(1.6rem, 5vw, 2.25rem);
-      line-height: 1.2;
-    }
-
-    h2 {
-      margin: 0 0 1rem;
-      color: var(--navy);
-      font-size: 1.35rem;
-    }
-
-    p {
-      margin: 0 0 1rem;
-    }
-
-    .intro,
-    .calculator,
-    .results,
-    .privacy {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgb(23 50 77 / 6%);
-    }
-
-    .intro {
-      padding: 1rem 1.15rem;
-      color: var(--muted);
-    }
-
-    .calculator {
-      margin-top: 1.25rem;
-      padding: 1.25rem;
-    }
-
-    .field {
-      margin-bottom: 1.2rem;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 0.45rem;
-      color: var(--navy);
-      font-weight: 700;
-    }
-
-    input {
-      width: 100%;
-      min-height: 3rem;
-      padding: 0.7rem 0.8rem;
-      border: 2px solid var(--border);
-      border-radius: 7px;
-      color: var(--text);
-      background: var(--white);
-      font: inherit;
-      font-size: 1rem;
-    }
-
-    input:focus,
-    button:focus {
-      outline: 3px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    input[aria-invalid="true"] {
-      border-color: var(--red);
-    }
-
-    .help {
-      display: block;
-      margin-top: 0.35rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .error {
-      min-height: 1.4em;
-      margin-top: 0.35rem;
-      color: var(--red);
-      font-size: 0.92rem;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.4rem;
-    }
-
-    button {
-      min-height: 3rem;
-      padding: 0.7rem 1.1rem;
-      border: 0;
-      border-radius: 7px;
-      cursor: pointer;
-      font: inherit;
-      font-weight: 700;
-    }
-
-    .primary {
-      flex: 1 1 220px;
-      background: var(--blue);
-      color: var(--white);
-    }
-
-    .primary:hover {
-      background: #1b4968;
-    }
-
-    .secondary {
-      flex: 0 1 130px;
-      background: #e7edf1;
-      color: var(--navy);
-    }
-
-    .secondary:hover {
-      background: #d8e2e8;
-    }
-
-    .results {
-      margin-top: 1.25rem;
-      padding: 1.25rem;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .result-card {
-      padding: 1rem;
-      border: 1px solid #b8d9e4;
-      border-radius: 9px;
-      background: var(--blue-light);
-    }
-
-    .result-card h3 {
-      margin: 0 0 0.5rem;
-      color: var(--navy);
-      font-size: 1rem;
-    }
-
-    .window {
-      margin: 0;
-      color: var(--blue);
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-
-    .eligibility {
-      margin-top: 1rem;
-      padding: 1rem;
-      border-left: 5px solid var(--green);
-      border-radius: 6px;
-      background: var(--green-light);
-    }
-
-    .reminder {
-      margin-top: 1rem;
-      padding: 0.9rem 1rem;
-      border-left: 5px solid #c58b16;
-      border-radius: 6px;
-      background: var(--gold-light);
-    }
-
-    .privacy {
-      margin-top: 1.25rem;
-      padding: 1rem 1.15rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (max-width: 560px) {
-      .container {
-        width: min(100% - 1rem, 760px);
-        padding: 1rem 0;
-      }
-
-      .calculator,
-      .results {
-        padding: 1rem;
-      }
-
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-
-      .primary,
-      .secondary {
-        flex: auto;
-        width: 100%;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <main class="container">
-    <header>
-      <h1>Practicum/Internship Survey Timeline Calculator</h1>
-
-      <div class="intro">
-        <p>
-          This calculator helps you identify the recommended weeks for completing
-          the T1 and T2 questionnaires. Please enter the total duration of your
-          practicum/internship and your current placement week. No personal or
-          contact information is required.
-        </p>
-      </div>
-    </header>
-
-    <section class="calculator" aria-labelledby="calculator-heading">
-      <h2 id="calculator-heading">Enter your placement details</h2>
-
-      <form id="timeline-form" novalidate>
-        <div class="field">
-          <label for="duration">
-            How many weeks is your practicum/internship in total?
-          </label>
-          <input
-            id="duration"
-            name="duration"
-            type="number"
-            inputmode="numeric"
-            min="4"
-            max="60"
-            step="1"
-            aria-describedby="duration-help duration-error"
-            required
-          >
-          <span id="duration-help" class="help">
-            Enter a whole number from 4 to 60.
-          </span>
-          <div id="duration-error" class="error" role="alert"></div>
-        </div>
-
-        <div class="field">
-          <label for="current-week">
-            Which week are you currently in?
-          </label>
-          <input
-            id="current-week"
-            name="currentWeek"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            step="1"
-            aria-describedby="week-help week-error"
-            required
-          >
-          <span id="week-help" class="help">
-            Enter a whole number between Week 1 and your total placement duration.
-          </span>
-          <div id="week-error" class="error" role="alert"></div>
-        </div>
-
-        <div class="actions">
-          <button class="primary" type="submit">Calculate My Timeline</button>
-          <button class="secondary" type="button" id="reset-button">Reset</button>
-        </div>
-      </form>
-    </section>
-
-    <section
-      id="results"
-      class="results"
-      aria-labelledby="results-heading"
-      aria-live="polite"
-      hidden
-    >
-      <h2 id="results-heading">Your recommended questionnaire windows</h2>
-
-      <div class="cards">
-        <article class="result-card">
-          <h3>T1 questionnaire window</h3>
-          <p id="t1-window" class="window"></p>
-        </article>
-
-        <article class="result-card">
-          <h3>T2 questionnaire window</h3>
-          <p id="t2-window" class="window"></p>
-        </article>
-      </div>
-
-      <div id="eligibility" class="eligibility"></div>
-
-      <div class="reminder">
-        Please save or screenshot your T2 completion window for future reference.
-      </div>
-    </section>
-
-    <footer class="privacy">
-      Privacy notice: This calculator does not collect, store, transmit, or share
-      your answers. All calculations are performed locally in your browser. You
-      are not required to provide any contact information.
-    </footer>
-  </main>
-
-  <script>
-    (() => {
-      "use strict";
-
-      const form = document.getElementById("timeline-form");
-      const durationInput = document.getElementById("duration");
-      const currentWeekInput = document.getElementById("current-week");
-      const durationError = document.getElementById("duration-error");
-      const weekError = document.getElementById("week-error");
-      const results = document.getElementById("results");
-      const t1Window = document.getElementById("t1-window");
-      const t2Window = document.getElementById("t2-window");
-      const eligibility = document.getElementById("eligibility");
-      const resetButton = document.getElementById("reset-button");
-
-      function halfUp(value) {
-        return Math.floor(value + 0.5);
-      }
-
-      function getWindow(totalWeeks, lowerPercentage, upperPercentage) {
-        const lower = halfUp(totalWeeks * lowerPercentage);
-        const upper = halfUp(totalWeeks * upperPercentage);
-        return {
-          lower: Math.max(1, lower),
-          upper: Math.max(1, upper)
-        };
-      }
-
-      function formatWindow(window) {
-        if (window.lower === window.upper) {
-          return `Week ${window.lower}`;
-        }
-
-        return `Weeks ${window.lower}–${window.upper}`;
-      }
-
-      function validateWholeNumber(input, minimum, maximum, label) {
-        const rawValue = input.value.trim();
-
-        if (rawValue === "") {
-          return `${label} is required.`;
-        }
-
-        if (!/^\d+$/.test(rawValue)) {
-          return `${label} must be a whole number without decimals.`;
-        }
-
-        const value = Number(rawValue);
-
-        if (!Number.isSafeInteger(value)) {
-          return `${label} is invalid.`;
-        }
-
-        if (value < minimum || value > maximum) {
-          return `${label} must be between ${minimum} and ${maximum}.`;
-        }
-
-        return "";
-      }
-
-      function setError(input, errorElement, message) {
-        errorElement.textContent = message;
-        input.setAttribute("aria-invalid", message ? "true" : "false");
-      }
-
-      function calculateTimeline(totalWeeks, currentWeek) {
-        const t1 = getWindow(totalWeeks, 0.25, 0.35);
-        const t2 = getWindow(totalWeeks, 0.75, 0.85);
-
-        t1Window.textContent = formatWindow(t1);
-        t2Window.textContent = formatWindow(t2);
-
-        if (currentWeek >= t1.lower && currentWeek <= t1.upper) {
-          eligibility.textContent =
-            "You are currently within the recommended T1 completion period.";
-        } else if (currentWeek >= t2.lower && currentWeek <= t2.upper) {
-          eligibility.textContent =
-            "You are currently within the recommended T2 completion period. " +
-            "Please complete T2 only if you previously completed the T1 questionnaire.";
-        } else if (currentWeek < t1.lower) {
-          eligibility.textContent =
-            "Your T1 completion period has not started yet. Please return during " +
-            "the recommended T1 week(s).";
-        } else if (currentWeek > t1.upper && currentWeek < t2.lower) {
-          eligibility.textContent =
-            "You are currently between the T1 and T2 completion periods. If you " +
-            "completed T1, please return during your recommended T2 week(s).";
-        } else {
-          eligibility.textContent =
-            "Your recommended T2 completion period has passed. Please refer to " +
-            "the survey instructions or contact the researcher if further " +
-            "clarification is needed.";
-        }
-
-        results.hidden = false;
-      }
-
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        const durationMessage = validateWholeNumber(
-          durationInput,
-          4,
-          60,
-          "Total duration"
-        );
-
-        setError(durationInput, durationError, durationMessage);
-
-        let weekMessage = "";
-        const durationValue = Number(durationInput.value);
-
-        if (
-          durationInput.value.trim() === "" ||
-          durationMessage ||
-          !Number.isSafeInteger(durationValue)
-        ) {
-          weekMessage = "Enter a valid total duration first.";
-        } else {
-          weekMessage = validateWholeNumber(
-            currentWeekInput,
-            1,
-            durationValue,
-            "Current placement week"
-          );
-        }
-
-        setError(currentWeekInput, weekError, weekMessage);
-
-        if (durationMessage || weekMessage) {
-          results.hidden = true;
-
-          if (durationMessage) {
-            durationInput.focus();
-          } else {
-            currentWeekInput.focus();
-          }
-
-          return;
-        }
-
-        calculateTimeline(durationValue, Number(currentWeekInput.value));
-      });
-
-      resetButton.addEventListener("click", () => {
-        form.reset();
-        setError(durationInput, durationError, "");
-        setError(currentWeekInput, weekError, "");
-        results.hidden = true;
-        durationInput.focus();
-      });
-    })();
-  </script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placement Eligibility Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef6ef;color:#23402b;font-size:18px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:20px 14px 40px}
+.card{background:#fff;border:1px solid #cfe5d3;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(60,120,80,.08)}
+h1{font-size:1.6rem;margin:0 0 8px;color:#2f6b43}
+p.intro{margin:0 0 20px;color:#40594a}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.hint{font-weight:400;font-size:.9rem;color:#5d7766}
+input{width:100%;font-size:1.25rem;padding:14px;border:2px solid #b8d9bf;border-radius:10px;background:#fbfefb;color:#23402b}
+input:focus{outline:none;border-color:#4f9d69;box-shadow:0 0 0 3px #d5ecdb}
+.err{color:#a63a3a;font-size:.95rem;min-height:1.2em;margin-top:4px}
+.btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+button{flex:1;min-width:130px;font-size:1.15rem;padding:14px;border-radius:10px;border:2px solid #4f9d69;cursor:pointer;font-weight:600}
+#calc{background:#4f9d69;color:#fff}#calc:hover{background:#3f8758}
+#reset{background:#fff;color:#2f6b43}#reset:hover{background:#eef6ef}
+#result{margin-top:24px;display:none}
+.period{background:#e3f3e6;border-radius:12px;padding:18px;text-align:center}
+.period .big{font-size:1.8rem;font-weight:700;color:#2f6b43}
+.msg{margin-top:14px;padding:16px;border-radius:12px;border-left:6px solid;background:#f6fbf7}
+.ok{border-color:#3f8758}.wait{border-color:#d4a72c;background:#fffaf0}.past{border-color:#9aa5a0;background:#f4f6f5}.warn{border-color:#d4a72c;background:#fffaf0}
+.note{margin-top:22px;font-size:.9rem;color:#4d6656;border-top:1px solid #dcebdf;padding-top:14px}
+</style></head><body><div class="wrap"><div class="card">
+<h1>Placement Eligibility Calculator</h1>
+<p class="intro">Find out when you can complete the Time 1 (T1) research questionnaire during your practicum or internship.</p>
+<form id="f" novalidate>
+<label for="total">Total duration of practicum/internship (weeks)</label>
+<input id="total" type="number" inputmode="numeric" min="1" max="104" step="1" placeholder="e.g. 14">
+<div class="err" id="e1"></div>
+<label for="cur">Current placement week <span class="hint">(optional)</span></label>
+<input id="cur" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 7">
+<div class="err" id="e2"></div>
+<div class="btns"><button type="submit" id="calc">Calculate</button><button type="button" id="reset">Reset</button></div>
+</form>
+<div id="result" aria-live="polite"></div>
+<p class="note">This calculator is provided solely to help you identify your designated T1 questionnaire completion period. No information entered into this calculator will be collected or stored.</p>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+function parse(v){v=v.trim();if(v==="")return null;if(!/^\d+$/.test(v))return NaN;return parseInt(v,10)}
+function calc(e){
+ if(e)e.preventDefault();
+ $("e1").textContent="";$("e2").textContent="";
+ const n=parse($("total").value),c=parse($("cur").value);
+ let bad=false;
+ if(n===null||isNaN(n)||n<1||n>104){$("e1").textContent="Enter a whole number of weeks from 1 to 104.";bad=true}
+ if(c!==null&&(isNaN(c)||c<1)){$("e2").textContent="Enter a whole week number of 1 or more, or leave blank.";bad=true}
+ else if(!bad&&c!==null&&c>n){$("e2").textContent="Current week cannot be greater than the total duration ("+n+" weeks).";bad=true}
+ const r=$("result");
+ if(bad){r.style.display="none";return}
+ const lo=Math.floor((2*n+4)/5), hi=Math.floor(3*n/5);
+ let h="";
+ if(lo>hi){
+  h='<div class="msg warn"><strong>No complete week falls within the 40%–60% range</strong> for a '+n+'-week placement. Please contact the researcher for guidance.</div>';
+ }else{
+  const p=lo===hi?"Week "+lo:"Weeks "+lo+"–"+hi;
+  h='<div class="period">Your eligible T1 completion period<div class="big">'+p+'</div></div>';
+  if(c!==null){
+   if(c>=lo&&c<=hi)h+='<div class="msg ok"><strong>Currently eligible:</strong> You are within the designated T1 completion period and may complete the questionnaire.</div>';
+   else if(c<lo)h+='<div class="msg wait"><strong>Not yet eligible:</strong> You have not reached the designated T1 completion period. You may complete the questionnaire from Week '+lo+'.</div>';
+   else h+='<div class="msg past"><strong>Eligibility period passed:</strong> You are beyond the designated T1 completion period for your current placement.</div>';
+  }
+ }
+ r.innerHTML=h;r.style.display="block";
+}
+$("f").addEventListener("submit",calc);
+$("reset").addEventListener("click",()=>{$("f").reset();$("e1").textContent="";$("e2").textContent="";$("result").style.display="none";$("total").focus()});
+</script></body></html>
